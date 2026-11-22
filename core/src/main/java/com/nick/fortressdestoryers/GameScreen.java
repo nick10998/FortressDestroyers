@@ -58,6 +58,11 @@ public class GameScreen extends ScreenAdapter {
     private Texture backgroundTexture;
     private Catapult catapult;
     ShapeRenderer shapeRenderer;
+    //victory/defeat
+    private boolean levelEnded = false;
+    private float outOfBouldersTimer = 0f;
+    private WinScreen victoryOverlay;
+    private LoseScreen defeatOverlay;
     //boulder objects
     private final Array<Boulder> activeBoulders = new Array<>();
     //enemy objects
@@ -98,23 +103,7 @@ public class GameScreen extends ScreenAdapter {
 
         enemyDefeatSound = Gdx.audio.newSound(Gdx.files.internal("enemyDefeatSound(trim).mp3"));
 
-        //for (int i = 1; i<5; i++) {
-        activeEnemies.add(new Enemy(world, (35f /*+ (5*i)*/), 2f, 2f, 4f));
-        // }
-
-        //structures
-        //house formation
-        activeStructures.add(new Structure(world, 30f,2.4f, 1f, 6f));
-        activeStructures.add(new Structure(world, 40f,2.4f, 1f, 6f));
-        activeStructures.add(new Structure(world, 35f,9f, 15f, 1f));
-        activeStructures.add(new Structure(world, 35f,10f, 15f, 1f));
-        activeStructures.add(new Structure(world, 35f,11f, 15f, 1f));
-        activeStructures.add(new Structure(world, 35f,12f, 1f, 10f));
-
-        //big wall
-        //activeStructures.add(new Structure(world, 30f, 2.4f, 1f, 10f));
-
-        activeFairyCages.add(new FairyCage(world, catapult, Catapult.Powerups.LIGHTNING, 25f, 2.4f, 2f, 2f));
+        loadLevel(levelNumber);
 
         // the contact listener can detect collisions between objects
         world.setContactListener(new ContactListener() {
@@ -176,6 +165,18 @@ public class GameScreen extends ScreenAdapter {
                     float structureSpeed = ((Structure) dataB).getBody().getLinearVelocity().len();
                     if (structureSpeed >= dangerSpeed) {
                         ((Enemy) dataA).markForDestruction();
+                    }
+                }
+                //type 3B: fast moving structure hits fairy cage
+                if (dataA instanceof Structure && dataB instanceof FairyCage) {
+                    float structureSpeed = ((Structure) dataA).getBody().getLinearVelocity().len();
+                    if (structureSpeed >= dangerSpeed) {
+                        ((FairyCage) dataB).breakCage();
+                    }
+                } else if (dataB instanceof Structure && dataA instanceof FairyCage) {
+                    float structureSpeed = ((Structure) dataB).getBody().getLinearVelocity().len();
+                    if (structureSpeed >= dangerSpeed) {
+                        ((FairyCage) dataA).breakCage();
                     }
                 }
                 //type 4: boulder hits fairy cage
@@ -240,7 +241,7 @@ public class GameScreen extends ScreenAdapter {
                 game.setScreen(new LevelsMenu(game, game.batch, game.camera, clickSound));
             }
         });
-        //powerup button and bar
+        //powerup button
         disabledDrawable = new TextureRegionDrawable(new TextureRegion(texture)).tint(Color.GRAY);
         lightningDrawable = new TextureRegionDrawable(new TextureRegion(texture)).tint(new Color(0.2f,0.8f,1.0f,1f));
         fireDrawable = new TextureRegionDrawable(new TextureRegion(texture)).tint(new Color(1.0f,0.3f,0.1f,1f));
@@ -248,7 +249,7 @@ public class GameScreen extends ScreenAdapter {
         powerupButtonStyle.font = font;
         powerupButtonStyle.fontColor = Color.BLACK;
         powerupButtonStyle.disabledFontColor = Color.DARK_GRAY;
-        powerupButtonStyle.up = lightningDrawable;
+        powerupButtonStyle.up = disabledDrawable;
         powerupButtonStyle.down = new TextureRegionDrawable(new TextureRegion(texture)).tint(new Color(0.1f, 0.5f, 0.8f, 1f));
         powerupButtonStyle.disabled = disabledDrawable;
 
@@ -291,6 +292,7 @@ public class GameScreen extends ScreenAdapter {
 
             @Override
             public boolean touchDown(int screenX, int screenY, int pointer, int button) {
+                if (levelEnded) return false;
                 if (bouldersLeft <= 0) return false;
                 updateTouchingCoordinates(screenX, screenY);
                 catapult.onTouchPress(worldTouch);
@@ -299,6 +301,7 @@ public class GameScreen extends ScreenAdapter {
 
             @Override
             public boolean touchDragged(int screenX, int screenY, int pointer) {
+                if (levelEnded) return false;
                 updateTouchingCoordinates(screenX, screenY);
                 catapult.onTouchDragging(worldTouch);
                 return true;
@@ -307,6 +310,7 @@ public class GameScreen extends ScreenAdapter {
             @Override
             public boolean touchUp(int screenX, int screenY, int pointer, int button) {
                 if (bouldersLeft <= 0) return false;
+                if (levelEnded) return false;
                 updateTouchingCoordinates(screenX, screenY);
                 Boulder newBoulder = catapult.onTouchRelease(worldTouch);
                 if (newBoulder != null) {
@@ -317,9 +321,13 @@ public class GameScreen extends ScreenAdapter {
                 return true;
             }
         });
+        victoryOverlay = new WinScreen(game, levelNumber, clickSound, font, texture);
+        defeatOverlay = new LoseScreen(game, levelNumber, clickSound, font, texture);
 
         Gdx.input.setInputProcessor(multiplexer);
         uiStage.addActor(topTable);
+        uiStage.addActor(victoryOverlay);
+        uiStage.addActor(defeatOverlay);
     }
 
     private void createFloor() {
@@ -342,6 +350,23 @@ public class GameScreen extends ScreenAdapter {
         shape.dispose();
     }
 
+    private void loadLevel(int level){
+        switch(level) {
+            case 1:
+                activeEnemies.add(new Enemy(world,30f,3f,2f,4f));
+                activeEnemies.add(new Enemy(world,31f,10f,2f,4f));
+                activeStructures.add(new Structure(world,28f,11f,1f,6f));
+                activeStructures.add(new Structure(world,33f,11f,1f,6f));
+                activeStructures.add(new Structure(world,30f,17f,8f,1f));
+                activeStructures.add(new Structure(world,20f,3f,1f,7f));
+                activeStructures.add(new Structure(world,24f,10f,8f,1f));
+                activeStructures.add(new Structure(world,27f,3f,1f,6f));
+                activeStructures.add(new Structure(world,33f,3f,1f,6f));
+                activeStructures.add(new Structure(world,30f,9f,8f,1f));
+                activeFairyCages.add(new FairyCage(world,catapult, Catapult.Powerups.LIGHTNING,24f,3f,3f,3f));
+        }
+    }
+
     //this decides what lightning will do when it contacts different kinds of objects
     private void handleLightningHit(LightningPowerup bolt, Fixture targetFixture) {
         Object target = targetFixture.getUserData();
@@ -357,7 +382,7 @@ public class GameScreen extends ScreenAdapter {
         }
     }
 
-    public void render(float v) {
+    public void render(float sec) {
         //completely clear screen
         Gdx.gl.glViewport(0, 0, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
         Gdx.gl.glClearColor(0.1f, 0.1f, 0.1f, 1f);
@@ -407,11 +432,27 @@ public class GameScreen extends ScreenAdapter {
                 activeFairyCages.removeIndex(i);
             }
         }
+        if (!levelEnded) {
+            if(activeEnemies.isEmpty() && activeFairyCages.isEmpty()){
+                levelEnded = true;
+                score+=bouldersLeft*500;
+                int highscore = Database.saveLevelWin(levelNumber, score);
+                victoryOverlay.showVictory(score,highscore);
+            }
+            else if(bouldersLeft<=0 && activeLightning.isEmpty()) {
+                outOfBouldersTimer+=sec;
+                if (outOfBouldersTimer >= 4.0f) {
+                    levelEnded = true;
+                    defeatOverlay.showDefeat();
+                }
+            }
+        }
 
         game.batch.begin();
         //draw background
         float backgroundX = camera.position.x - (viewport.getWorldWidth() / 2f);
         float backgroundY = camera.position.y - (viewport.getWorldHeight() / 2f);
+        game.batch.setColor(Color.WHITE);
         game.batch.draw(backgroundTexture, backgroundX, backgroundY, viewport.getWorldWidth(), viewport.getWorldHeight());
         //tiling for the floor
         currentWorldWidth = viewport.getWorldWidth();
@@ -422,7 +463,7 @@ public class GameScreen extends ScreenAdapter {
         float floorY = floorBody.getPosition().y - (floorHeight / 2f);
         game.batch.draw(floorRegion, floorX, floorY, currentWorldWidth, floorHeight);
         catapult.render(game.batch);
-        //boulders
+        // render game objects
         for (Boulder boulder : activeBoulders) {
             boulder.render(game.batch);
         }
@@ -461,7 +502,7 @@ public class GameScreen extends ScreenAdapter {
         }
         //shows collision hitboxes
         //debugRenderer.render(world, camera.combined);
-        uiStage.act(v);
+        uiStage.act(sec);
         uiStage.draw();
     }
 

@@ -16,7 +16,7 @@ public class Boulder implements Disposable {
     private final Texture texture;
     private final float radius;
 
-    //powerup relevant
+    //powerup relevant variables
     private boolean isLightning = false;
     private boolean hasStruck = false;
 
@@ -46,7 +46,6 @@ public class Boulder implements Disposable {
         Fixture fixture = body.createFixture(fixtureDef);
         fixture.setUserData(this);
 
-        body.createFixture(fixtureDef);
         shape.dispose();
     }
 
@@ -100,15 +99,15 @@ public class Boulder implements Disposable {
                 spawnTimer = 0f;
                 Vector2 pos = body.getPosition();
                 for (int i = 0; i < 2; i++) {
-                    TrailParticle p = new TrailParticle();
-                    p.x = pos.x + MathUtils.random(-0.3f, 0.3f);
-                    p.y = pos.y + MathUtils.random(-0.3f, 0.3f);
-                    p.vx = MathUtils.random(-1.5f, 1.5f);
-                    p.vy = MathUtils.random(-1.5f, 1.5f);
-                    p.size = MathUtils.random(0.2f, 0.4f);
-                    p.maxLife = MathUtils.random(0.25f, 0.45f);
-                    p.life = p.maxLife;
-                    particles.add(p);
+                    TrailParticle particle = new TrailParticle();
+                    particle.x = pos.x + MathUtils.random(-0.3f, 0.3f);
+                    particle.y = pos.y + MathUtils.random(-0.3f, 0.3f);
+                    particle.vx = MathUtils.random(-1.5f, 1.5f);
+                    particle.vy = MathUtils.random(-1.5f, 1.5f);
+                    particle.size = MathUtils.random(0.2f, 0.4f);
+                    particle.maxLife = MathUtils.random(0.25f, 0.45f);
+                    particle.life = particle.maxLife;
+                    particles.add(particle);
                 }
             }
             Color previousColor = batch.getColor().cpy();

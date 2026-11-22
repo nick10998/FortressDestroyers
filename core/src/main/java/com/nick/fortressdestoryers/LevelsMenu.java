@@ -82,8 +82,7 @@ public class LevelsMenu implements Screen {
         levelsTitle.setPosition(50f,650f);
 
         //This tracks level completion
-        Preferences completion = Gdx.app.getPreferences("MyGameSave");
-        int highestUnlockedLevel = completion.getInteger("unlockedLevel", 1);
+        java.util.Set<Integer> completedLevels = Database.getCompletedLevels();
 
         Table levelGrid = new Table();
         levelGrid.setFillParent(true);
@@ -97,7 +96,7 @@ public class LevelsMenu implements Screen {
         levelButtonStyle.down = new TextureRegionDrawable(new TextureRegion(texture)).tint(new Color(0f, 0.4f, 0f, 1f));
 
         for (int i =1; i < 22; i++) {
-            boolean isUnlocked = (i <= highestUnlockedLevel);
+            boolean isUnlocked = (i == 1) || completedLevels.contains(i - 1);
             TextButton levelButton = new TextButton(String.valueOf(i),levelButtonStyle);
             final int levelNumber = i;
 
@@ -135,6 +134,7 @@ public class LevelsMenu implements Screen {
         game.viewport.apply(true);
         game.batch.begin();
         batch.setProjectionMatrix(camera.combined);
+        game.batch.setColor(Color.WHITE);
         game.batch.draw(levelsMenuBackground,0,0,16f,9f);
         game.batch.end();
 
