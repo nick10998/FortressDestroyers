@@ -18,6 +18,9 @@ public class Structure implements Disposable {
     private boolean markedForDestruction = false;
     private final Sound damageSound;
     private final Sound destroyedSound;
+    //powerup relevant variables
+    private boolean isBurning = false;
+    private float burnTimer = 0f;
 
     public Structure(World world, float startPosX, float startPosY, float width, float height) {
         this.width = width;
@@ -48,7 +51,10 @@ public class Structure implements Disposable {
 
     public void render(SpriteBatch batch) {
         Color previousColor = batch.getColor().cpy();
-        if (health == 1) {
+        if (isBurning) {
+            batch.setColor(1.0f, 0.4f, 0.1f, 1f);
+        }
+        else if (health == 1) {
             batch.setColor(0.3f, 0.3f, 0.3f, 1f);
         }
         Vector2 position = body.getPosition();
@@ -71,6 +77,25 @@ public class Structure implements Disposable {
             this.health = 0;
             this.markedForDestruction = true;
             destroyedSound.play();
+        }
+    }
+
+    public void setBurning(boolean burning) {
+        if (!markedForDestruction) {
+            this.isBurning = burning;
+        }
+    }
+
+    public boolean isBurning() {
+        return isBurning;
+    }
+
+    public void handleBurning(float delta) {
+        if (!isBurning||markedForDestruction) return;
+        burnTimer += delta;
+        if (burnTimer >= 1.2f) {
+            burnTimer = 0f;
+            takeDamage();
         }
     }
 

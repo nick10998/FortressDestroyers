@@ -19,6 +19,7 @@ public class Boulder implements Disposable {
     //powerup relevant variables
     private boolean isLightning = false;
     private boolean hasStruck = false;
+    private boolean isFire = false;
 
     public Boulder(World world, float startPosX, float startPosY, float radius) {
         this.radius = radius;
@@ -55,6 +56,14 @@ public class Boulder implements Disposable {
 
     public void setLightning(boolean isLightning) {
         this.isLightning = isLightning;
+    }
+
+    public void setFire(boolean isFire){
+        this.isFire = isFire;
+    }
+
+    public boolean isFire(){
+        return isFire;
     }
 
     public boolean shouldTriggerLightning(){

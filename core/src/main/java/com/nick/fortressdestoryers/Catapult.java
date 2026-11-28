@@ -114,6 +114,7 @@ public class Catapult implements Disposable {
                 boulder.setTrailColor(new Color(0.2f, 0.8f, 1.0f, 1f));
             }
             else if (storedPoweup == Powerups.FIRE){
+                boulder.setFire(true);
                 boulder.setTrailColor(new Color(1.0f, 0.3f, 0.1f, 1f));
             }
             consumePowerUp();

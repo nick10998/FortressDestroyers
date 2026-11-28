@@ -144,6 +144,33 @@ public class GameScreen extends ScreenAdapter {
                 } else if (dataB instanceof LightningPowerup) {
                     handleLightningHit((LightningPowerup) dataB, fixtureA);
                 }
+                //checks if fire boulder hits a burnable structure
+                if (dataA instanceof Boulder && dataB instanceof Structure) {
+                    if (((Boulder) dataA).isFire()) {
+                        ((Structure) dataB).setBurning(true);
+                    }
+                } else if (dataB instanceof Boulder && dataA instanceof Structure) {
+                    if (((Boulder) dataB).isFire()) {
+                        ((Structure) dataA).setBurning(true);
+                    }
+                }
+                //fire spreads when a burning structure touches another structure
+                if (dataA instanceof Structure && dataB instanceof Structure) {
+                    Structure sA = (Structure) dataA;
+                    Structure sB = (Structure) dataB;
+                    if (sA.isBurning() && !sB.isBurning()) {
+                        sB.setBurning(true);
+                    } else if (sB.isBurning() && !sA.isBurning()) {
+                        sA.setBurning(true);
+                    }
+                }
+                //if an enemy is touching a burning structure, they are defeated
+                if (dataA instanceof Structure && ((Structure) dataA).isBurning() && dataB instanceof Enemy) {
+                    ((Enemy) dataB).markForDestruction();
+                }
+                else if (dataB instanceof Structure && ((Structure) dataB).isBurning() && dataA instanceof Enemy) {
+                    ((Enemy) dataA).markForDestruction();
+                }
                 //type 2: boulder hits structure
                 if (dataA instanceof Boulder && dataB instanceof Structure) {
                     if (((Boulder) dataA).getBody().getLinearVelocity().len() >= boulderMinDangerSpeed){
@@ -357,13 +384,63 @@ public class GameScreen extends ScreenAdapter {
                 activeEnemies.add(new Enemy(world,31f,10f,2f,4f));
                 activeStructures.add(new Structure(world,28f,11f,1f,6f));
                 activeStructures.add(new Structure(world,33f,11f,1f,6f));
-                activeStructures.add(new Structure(world,30f,17f,8f,1f));
+                activeStructures.add(new Structure(world,30f,15f,8f,1f));
                 activeStructures.add(new Structure(world,20f,3f,1f,7f));
                 activeStructures.add(new Structure(world,24f,10f,8f,1f));
                 activeStructures.add(new Structure(world,27f,3f,1f,6f));
                 activeStructures.add(new Structure(world,33f,3f,1f,6f));
                 activeStructures.add(new Structure(world,30f,9f,8f,1f));
                 activeFairyCages.add(new FairyCage(world,catapult, Catapult.Powerups.LIGHTNING,24f,3f,3f,3f));
+                break;
+            case 2:
+                activeStructures.add(new Structure(world,25f,3f,1f,5f));
+                activeStructures.add(new Structure(world,35f,3f,1f,5f));
+                activeStructures.add(new Structure(world,30f,8f,12f,1f));
+                activeStructures.add(new Structure(world,25f,9f,1f,2f));
+                activeStructures.add(new Structure(world,35f,9f,1f,2f));
+                activeStructures.add(new Structure(world, 30f,11f,12f,1f));
+                activeStructures.add(new Structure(world,27f,12f,1f,3f));
+                activeEnemies.add(new Enemy(world,27f,3f,2f,4f));
+                activeEnemies.add(new Enemy(world,30f,3f,2f,4f));
+                activeEnemies.add(new Enemy(world,33f,3f,2f,4f));
+                activeEnemies.add(new Enemy(world,31f,12f,2f,4f));
+                activeBoulders.add(new Boulder(world,30f,9f,1));
+                activeBoulders.add(new Boulder(world,27f,9f,1));
+                activeBoulders.add(new Boulder(world,33f,9f,1));
+                break;
+            case 3:
+                activeStructures.add(new Structure(world,20f,3f,1f,10f));
+                activeStructures.add(new Structure(world,30f,3f,1f,16f));
+                activeStructures.add(new Structure(world,30f,19f,5f,1f));
+                activeStructures.add(new Structure(world,20f,14f,4f,1f));
+                activeStructures.add(new Structure(world,38f,3f,1f,5f));
+                activeStructures.add(new Structure(world,42f,3f,1f,5f));
+                activeStructures.add(new Structure(world,40f,9f,6f,1f));
+                activeStructures.add(new Structure(world,38f,11f,1f,5f));
+                activeStructures.add(new Structure(world,42f,11f,1f,5f));
+                activeStructures.add(new Structure(world,40f,17f,6f,1f));
+                activeEnemies.add(new Enemy(world,20f,15f,1.5f,3f));
+                activeEnemies.add(new Enemy(world,39f,3f,2f,4f));
+                activeEnemies.add(new Enemy(world,39f,10f,2f,4f));
+                activeFairyCages.add(new FairyCage(world,catapult, Catapult.Powerups.LIGHTNING,30f,20f,3f,3f));
+                break;
+            case 4:
+                activeFairyCages.add(new FairyCage(world,catapult, Catapult.Powerups.FIRE,27f,19f,2f,2f));
+                activeStructures.add(new Structure(world,23f,3f,1f,6f));
+                activeEnemies.add(new Enemy(world,25f,3f,2f,4f));
+                activeStructures.add(new Structure(world,27f,3f,1f,6f));
+                activeStructures.add(new Structure(world,30f,3f,1f,6f));
+                activeStructures.add(new Structure(world,34f,3f,1f,6f));
+                activeStructures.add(new Structure(world,29f,10f,12f,1f));
+                activeStructures.add(new Structure(world,25f,11f,1f,6f));
+                activeStructures.add(new Structure(world,29f,11f,1f,6f));
+                activeEnemies.add(new Enemy(world,30.5f,11f,2f,4f));
+                activeStructures.add(new Structure(world,32f,11f,1f,6f));
+                activeStructures.add(new Structure(world,29f,18f,8f,1f));
+                activeStructures.add(new Structure(world,29f,19f,1f,6f));
+                activeEnemies.add(new Enemy(world,37f,3f,2f,4f));
+                break;
+            case 5:
         }
     }
 
@@ -418,6 +495,16 @@ public class GameScreen extends ScreenAdapter {
         }
         for (int i = activeStructures.size - 1; i >= 0; i--) {
             Structure structure = activeStructures.get(i);
+            structure.handleBurning(sec);
+            if (structure.isBurning()){
+                Vector2 posA =structure.getBody().getPosition();
+                for(int j =0; j <activeStructures.size; j++){
+                    Structure neighbor =activeStructures.get(j);
+                    if (!neighbor.isBurning() && posA.dst(neighbor.getBody().getPosition()) <= 6.5f) {
+                        neighbor.setBurning(true);
+                    }
+                }
+            }
             if (structure.isMarkedForDestruction()) {
                 world.destroyBody(structure.getBody());
                 structure.dispose();
@@ -435,6 +522,7 @@ public class GameScreen extends ScreenAdapter {
         if (!levelEnded) {
             if(activeEnemies.isEmpty() && activeFairyCages.isEmpty()){
                 levelEnded = true;
+                scoreLabel.setText("Score: "+(score+(bouldersLeft*500)));
                 score+=bouldersLeft*500;
                 int highscore = Database.saveLevelWin(levelNumber, score);
                 victoryOverlay.showVictory(score,highscore);

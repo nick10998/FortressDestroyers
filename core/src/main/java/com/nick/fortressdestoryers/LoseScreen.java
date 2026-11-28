@@ -55,7 +55,7 @@ public class LoseScreen extends Table {
         Table buttonsTable = new Table();
 
         buttonsTable.add(returnButton).width(300f).height(75f).padRight(25f);
-        buttonsTable.add(replayButton).width(300f).height(75f).padRight(25f);
+        buttonsTable.add(replayButton).width(300f).height(75f);
         add(titleLabel).center().padBottom(100f).row();
         add(buttonsTable);
     }
