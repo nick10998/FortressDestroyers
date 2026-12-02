@@ -13,17 +13,18 @@ import com.badlogic.gdx.utils.Disposable;
 
 public class Boulder implements Disposable {
     private final Body body;
-    private final Texture texture;
+    private Texture texture;
     private final float radius;
 
     //powerup relevant variables
     private boolean isLightning = false;
     private boolean hasStruck = false;
     private boolean isFire = false;
+    private boolean isJungle = false;
 
     public Boulder(World world, float startPosX, float startPosY, float radius) {
         this.radius = radius;
-        this.texture = new Texture(Gdx.files.internal("boulder.png"));
+        setTexture("boulder.png");
 
         //makes boulder movable and sets at startPos x and y
         BodyDef bodyDef = new BodyDef();
@@ -49,6 +50,13 @@ public class Boulder implements Disposable {
 
         shape.dispose();
     }
+    //set texture is here so I can choose between normal and Donkey Kong
+    public void setTexture(String filePath) {
+        if (this.texture != null) {
+            this.texture.dispose();
+        }
+        this.texture = new Texture(Gdx.files.internal(filePath));
+    }
 
     public void launch(Vector2 impulse) {
         body.applyLinearImpulse(impulse, body.getWorldCenter(), true);
@@ -60,6 +68,20 @@ public class Boulder implements Disposable {
 
     public void setFire(boolean isFire){
         this.isFire = isFire;
+    }
+
+    public void setJungle(boolean isJungle) {
+        this.isJungle = isJungle;
+        if (isJungle) {
+            for (Fixture boulder : body.getFixtureList()) {
+                boulder.setDensity(100f);
+            }
+            body.resetMassData();
+        }
+    }
+
+    public boolean isJungle() {
+        return isJungle;
     }
 
     public boolean isFire(){

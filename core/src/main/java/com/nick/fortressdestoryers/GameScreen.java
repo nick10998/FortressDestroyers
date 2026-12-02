@@ -44,6 +44,7 @@ public class GameScreen extends ScreenAdapter {
     private Drawable lightningDrawable;
     private Drawable disabledDrawable;
     private Drawable fireDrawable;
+    private Drawable jungleDrawable;
     //Libgdx physics works best when screen pixels are converted to meters
     //each meter in my game will be 32 pixels
     public static final float pixelsPerMeter = 32f;
@@ -171,13 +172,20 @@ public class GameScreen extends ScreenAdapter {
                 else if (dataB instanceof Structure && ((Structure) dataB).isBurning() && dataA instanceof Enemy) {
                     ((Enemy) dataA).markForDestruction();
                 }
-                //type 2: boulder hits structure
+                //Jungle boulders will instantly break structures instead of damaging them
+                //normal boulders will only damage structures
                 if (dataA instanceof Boulder && dataB instanceof Structure) {
-                    if (((Boulder) dataA).getBody().getLinearVelocity().len() >= boulderMinDangerSpeed){
+                    Boulder b = (Boulder) dataA;
+                    if (b.isJungle()) {
+                        ((Structure) dataB).markForDestruction();
+                    } else if (b.getBody().getLinearVelocity().len() >= boulderMinDangerSpeed) {
                         ((Structure) dataB).takeDamage();
                     }
                 } else if (dataB instanceof Boulder && dataA instanceof Structure) {
-                    if (((Boulder) dataB).getBody().getLinearVelocity().len() >= boulderMinDangerSpeed) {
+                    Boulder b = (Boulder) dataB;
+                    if (b.isJungle()) {
+                        ((Structure) dataA).markForDestruction();
+                    } else if (b.getBody().getLinearVelocity().len() >= boulderMinDangerSpeed) {
                         ((Structure) dataA).takeDamage();
                     }
                 }
@@ -224,6 +232,21 @@ public class GameScreen extends ScreenAdapter {
 
             @Override
             public void preSolve(Contact contact, Manifold manifold) {
+                Fixture fixtureA = contact.getFixtureA();
+                Fixture fixtureB = contact.getFixtureB();
+                Object dataA = fixtureA.getUserData();
+                Object dataB = fixtureB.getUserData();
+
+                // this makes sure jungle boulders stop for nothing
+                if (dataA instanceof Boulder && ((Boulder) dataA).isJungle()) {
+                    if (fixtureB.getFilterData().categoryBits != Collisions.FLOOR) {
+                        contact.setEnabled(false);
+                    }
+                } else if (dataB instanceof Boulder && ((Boulder) dataB).isJungle()) {
+                    if (fixtureA.getFilterData().categoryBits != Collisions.FLOOR) {
+                        contact.setEnabled(false);
+                    }
+                }
             }
 
             @Override
@@ -272,12 +295,13 @@ public class GameScreen extends ScreenAdapter {
         disabledDrawable = new TextureRegionDrawable(new TextureRegion(texture)).tint(Color.GRAY);
         lightningDrawable = new TextureRegionDrawable(new TextureRegion(texture)).tint(new Color(0.2f,0.8f,1.0f,1f));
         fireDrawable = new TextureRegionDrawable(new TextureRegion(texture)).tint(new Color(1.0f,0.3f,0.1f,1f));
+        jungleDrawable = new TextureRegionDrawable(new TextureRegion(texture)).tint(new Color(0.01f,0.5f,0.32f,1f));
         TextButton.TextButtonStyle powerupButtonStyle = new TextButton.TextButtonStyle();
         powerupButtonStyle.font = font;
         powerupButtonStyle.fontColor = Color.BLACK;
         powerupButtonStyle.disabledFontColor = Color.DARK_GRAY;
         powerupButtonStyle.up = disabledDrawable;
-        powerupButtonStyle.down = new TextureRegionDrawable(new TextureRegion(texture)).tint(new Color(0.1f, 0.5f, 0.8f, 1f));
+        powerupButtonStyle.down = new TextureRegionDrawable(new TextureRegion(texture)).tint(new Color(0.4f, 0.4f, 0.4f, 1f));
         powerupButtonStyle.disabled = disabledDrawable;
 
         powerupButton = new TextButton("No Powerup", powerupButtonStyle);
@@ -441,6 +465,27 @@ public class GameScreen extends ScreenAdapter {
                 activeEnemies.add(new Enemy(world,37f,3f,2f,4f));
                 break;
             case 5:
+                activeFairyCages.add(new FairyCage(world,catapult, Catapult.Powerups.JUNGLE,33f,3f,3f,3f));
+                activeStructures.add(new Structure(world,25f,3f,1f,6f));
+                activeStructures.add(new Structure(world,30f,3f,1f,6f));
+                activeStructures.add(new Structure(world,35f,3f,1f,6f));
+                activeStructures.add(new Structure(world,40f,3f,1f,6f));
+                activeStructures.add(new Structure(world,27f,10f,6f,1f));
+                activeStructures.add(new Structure(world,37f,10f,6f,1f));
+                activeStructures.add(new Structure(world,33f,11f,20f,1f));
+                activeStructures.add(new Structure(world,25f,12f,1f,6f));
+                activeStructures.add(new Structure(world,30f,12f,1f,6f));
+                activeStructures.add(new Structure(world,35f,12f,1f,6f));
+                activeStructures.add(new Structure(world,40f,12f,1f,6f));
+                activeStructures.add(new Structure(world,33f,18f,20f,1f));
+                activeBoulders.add(new Boulder(world,33f,12f,1f));
+                activeEnemies.add(new Enemy(world, 27f, 4f, 2f, 4f));
+                activeEnemies.add(new Enemy(world, 27f, 12f, 2f, 4f));
+                activeEnemies.add(new Enemy(world, 37f, 4f, 2f, 4f));
+                activeEnemies.add(new Enemy(world, 37f, 12f, 2f, 4f));
+                break;
+            case 6:
+
         }
     }
 
@@ -578,6 +623,9 @@ public class GameScreen extends ScreenAdapter {
                     break;
                 case FIRE:
                     powerupButton.getStyle().up = fireDrawable;
+                    break;
+                case JUNGLE:
+                    powerupButton.getStyle().up = jungleDrawable;
                     break;
             }
             if (!catapult.isPowerupArmed()) {

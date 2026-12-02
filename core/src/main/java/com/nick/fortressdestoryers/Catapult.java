@@ -24,10 +24,11 @@ public class Catapult implements Disposable {
     private static final float forceMultiplier = 20.0f;
     private final Sound tensionSound;
     private final Sound launchSound;
+    private final Sound jungleSound;
     private final Texture catapultTexture;
     private long tensionSoundID = -1;
 
-    public enum Powerups {NONE, LIGHTNING, FIRE}
+    public enum Powerups {NONE, LIGHTNING, FIRE, JUNGLE}
     private Powerups storedPoweup = Powerups.NONE;
     private boolean powerupArmed = false;
 
@@ -37,6 +38,7 @@ public class Catapult implements Disposable {
         this.dragPosition.set(boulderRestPosition);
         this.tensionSound = Gdx.audio.newSound(Gdx.files.internal("ropetension.mp3"));
         this.launchSound = Gdx.audio.newSound(Gdx.files.internal("catapultlaunch.mp3"));
+        this.jungleSound = Gdx.audio.newSound(Gdx.files.internal("apes.mp3"));
         this.catapultTexture = new Texture(Gdx.files.internal("catapult.png"));
         createCatapult(world,startPosX,startPosY);
     }
@@ -107,7 +109,9 @@ public class Catapult implements Disposable {
 
     private Boulder lauchBoulder(){
         Vector2 force = new Vector2(boulderRestPosition).sub(dragPosition).scl(forceMultiplier);
-        Boulder boulder = new Boulder(world, boulderRestPosition.x, boulderRestPosition.y, 0.7f);
+        float radius = (isPowerupArmed() && storedPoweup == Powerups.JUNGLE) ? 1.5f : 0.7f;
+
+        Boulder boulder = new Boulder(world, boulderRestPosition.x, boulderRestPosition.y, radius);
         if (isPowerupArmed()) {
             if (storedPoweup == Powerups.LIGHTNING){
                 boulder.setLightning(true);
@@ -116,6 +120,13 @@ public class Catapult implements Disposable {
             else if (storedPoweup == Powerups.FIRE){
                 boulder.setFire(true);
                 boulder.setTrailColor(new Color(1.0f, 0.3f, 0.1f, 1f));
+            }
+            else if (storedPoweup == Powerups.JUNGLE){
+                boulder.setTexture("dk.png");
+                boulder.setJungle(true);
+                boulder.setTrailColor(new Color(0.01f,0.5f,0.32f,1f));
+                force.scl(200f);
+                jungleSound.play(1f);
             }
             consumePowerUp();
         }
@@ -183,6 +194,7 @@ public class Catapult implements Disposable {
             tensionSound.dispose();
         }
         if (launchSound != null) launchSound.dispose();
+        if(jungleSound != null) jungleSound.dispose();
     }
 }
 
